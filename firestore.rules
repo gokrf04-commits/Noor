@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Reusable Security Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Check if the user's email is verified (if verified check is configured)
+    function isVerifiedUser() {
+      return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'anonymous');
+    }
+
+    // Target match rules for UserProfiles
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && request.resource.data.uid == request.auth.uid 
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.streaks is int
+        && request.resource.data.streaks >= 0;
+        
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.streaks is int
+        && request.resource.data.streaks >= 0
+        && request.resource.data.diff(resource.data).affectedKeys().hasAny(['streaks', 'lastWorshipDate', 'displayName', 'photoURL']);
+        
+      // Match Worship logs for that user
+      match /worship/{date} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.date == date
+          && request.resource.data.quranPages is int
+          && request.resource.data.quranPages >= 0
+          && request.resource.data.tasbeehCount is int
+          && request.resource.data.tasbeehCount >= 0;
+        allow delete: if isOwner(userId);
+      }
+
+      // Match Bookmarks for that user
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id == bookmarkId
+          && request.resource.data.surahNumber is int
+          && request.resource.data.surahNumber >= 1
+          && request.resource.data.surahNumber <= 114
+          && request.resource.data.ayahNumber is int
+          && request.resource.data.ayahNumber >= 1;
+        allow delete: if isOwner(userId);
+      }
+
+      // Match TasbeehStats for that user
+      match /tasbeeh_stats/{date} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.date == date
+          && request.resource.data.count is int
+          && request.resource.data.count >= 0;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

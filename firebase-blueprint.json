@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Information about the registered user, their streak, and overall progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique Firebase Authentication UID." },
+        "displayName": { "type": "string", "description": "Display name of the user." },
+        "email": { "type": "string", "format": "email", "description": "User email address." },
+        "photoURL": { "type": "string", "description": "URL to the user's profile avatar." },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Timestamp when the user first signed in." },
+        "streaks": { "type": "integer", "description": "Consecutive days of completing daily worship trackers." },
+        "lastWorshipDate": { "type": "string", "description": "The last YYYY-MM-DD date when worship tracker was updated." }
+      },
+      "required": ["uid", "displayName", "joinedAt", "streaks"]
+    },
+    "DailyWorship": {
+      "title": "Daily Worship",
+      "description": "Daily checkbox status for the 5 prayers, pages of Quran read, and daily tasbeeh/azkar completion.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "description": "Date in YYYY-MM-DD format." },
+        "prayers": {
+          "type": "object",
+          "properties": {
+            "fajr": { "type": "boolean" },
+            "dhuhr": { "type": "boolean" },
+            "asr": { "type": "boolean" },
+            "maghrib": { "type": "boolean" },
+            "isha": { "type": "boolean" }
+          }
+        },
+        "quranPages": { "type": "integer", "description": "Number of pages read today." },
+        "tasbeehCount": { "type": "integer", "description": "Number of tasbeeh counts completed today." },
+        "azkarCompleted": {
+          "type": "object",
+          "properties": {
+            "morning": { "type": "boolean" },
+            "evening": { "type": "boolean" },
+            "sleep": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["date", "prayers", "quranPages", "tasbeehCount", "azkarCompleted"]
+    },
+    "Bookmark": {
+      "title": "Quran Bookmark",
+      "description": "Bookmarks for a specific Surah and Ayah index.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique bookmark ID." },
+        "surahNumber": { "type": "integer", "description": "The number of the Surah (1 to 114)." },
+        "surahName": { "type": "string", "description": "Arabic name of the Surah." },
+        "ayahNumber": { "type": "integer", "description": "The Ayah verse number." },
+        "addedAt": { "type": "string", "format": "date-time", "description": "Timestamp when the bookmark was added." }
+      },
+      "required": ["id", "surahNumber", "surahName", "ayahNumber", "addedAt"]
+    },
+    "TasbeehStat": {
+      "title": "Tasbeeh Stat",
+      "description": "Historical record of the number of tasbeeh loops run per calendar day.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "description": "Date in YYYY-MM-DD format." },
+        "count": { "type": "integer", "description": "The cumulative count of dhikr repetitions on this day." }
+      },
+      "required": ["date", "count"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Primary user configuration record."
+    },
+    "/users/{userId}/worship/{date}": {
+      "schema": { "$ref": "#/entities/DailyWorship" },
+      "description": "Collection of daily worship logs for tracking statistics and badges."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Collection of the user's saved Quran bookmarks."
+    },
+    "/users/{userId}/tasbeeh_stats/{date}": {
+      "schema": { "$ref": "#/entities/TasbeehStat" },
+      "description": "Daily tasbeeh counts for statistics charting."
+    }
+  }
+}

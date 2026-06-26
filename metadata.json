@@ -1,0 +1,6 @@
+{
+  "name": "نور المسلم",
+  "description": "تطبيق إسلامي متميز وعصري يضم مواقيت الصلاة، القرآن الكريم كاملاً بالتلاوة والتفسير، الأذكار، مسبحة إلكترونية، بوصلة القبلة، ومكتبة إسلامية غنية بالتصميم المصغر والأنيق.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
